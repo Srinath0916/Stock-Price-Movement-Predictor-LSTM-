@@ -107,7 +107,15 @@ class PredictionService:
     ):
         self.model_path = Path(model_path) if model_path else PROJECT_ROOT / "models" / "best_lstm_model.pt"
         self.scaler_path = Path(scaler_path) if scaler_path else PROJECT_ROOT / "models" / "scaler.joblib"
-        self.data_path = Path(data_path) if data_path else PROJECT_ROOT / "data" / "processed" / "SP500_Targeted_Data.parquet"
+        
+        # Auto-detect deployment subset for cloud hosting (smaller file)
+        if data_path:
+            self.data_path = Path(data_path)
+        else:
+            deploy_subset = PROJECT_ROOT / "data" / "processed" / "SP500_Targeted_Data_deploy.parquet"
+            full_dataset = PROJECT_ROOT / "data" / "processed" / "SP500_Targeted_Data.parquet"
+            self.data_path = deploy_subset if deploy_subset.exists() else full_dataset
+        
         self.device = torch.device("cpu")
 
         # Cloud storage bootstrap fallback for deployment (e.g. Render / Docker)

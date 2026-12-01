@@ -15,6 +15,7 @@ node_modules/
 data/raw/*.csv
 data/processed/*.parquet
 !data/processed/sp500_metadata.json
+!data/processed/SP500_Targeted_Data_deploy.parquet
 data/*.db*
 data/.dev_jwt_secret
 .env
