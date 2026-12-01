@@ -127,36 +127,25 @@ class PredictionService:
         self.scaler = joblib.load(self.scaler_path)
         self.model_version = "StockLSTM_ExpC_Hidden128"
 
-        # Load targeted historical dataset with memory optimization
-        print(f"Loading historical market dataset from: {self.data_path}")
-        self.df = pd.read_parquet(self.data_path)
+        # Load only recent baseline rows at startup to keep RAM well under 512 MB
+        print(f"Indexing ticker baseline from: {self.data_path}")
+        baseline_cols = ["Ticker", "Date", "Close", "Daily_Return"]
+        df_recent = pd.read_parquet(
+            self.data_path,
+            columns=baseline_cols,
+            filters=[("Date", ">=", pd.Timestamp("2026-01-01"))],
+        )
+        if df_recent.empty:
+            df_recent = pd.read_parquet(self.data_path, columns=baseline_cols)
 
-        # Convert float64 feature columns to float32 to reduce memory footprint by >70%
-        float_cols = [
-            "Daily_Return", "Volume_Change", "High_Low_Range", "Rolling_Volatility_20",
-            "SMA20", "SMA50", "Close/SMA20", "Close/SMA50", "Target"
-        ]
-        for col in float_cols:
-            if col in self.df.columns:
-                self.df[col] = self.df[col].astype("float32")
-
-        # Build contiguous O(1) slice lookup table for all 472 tickers (avoids scanning 2.7M rows on queries)
-        tickers_arr = self.df["Ticker"].values
-        self.ticker_slices: Dict[str, Tuple[int, int]] = {}
-        n = len(tickers_arr)
-        i = 0
-        while i < n:
-            tk = str(tickers_arr[i])
-            start = i
-            while i < n and str(tickers_arr[i]) == tk:
-                i += 1
-            self.ticker_slices[tk] = (start, i)
-
-        self.tickers_list = sorted(self.ticker_slices.keys())
+        self.df = None
+        self.tickers_list = sorted(df_recent["Ticker"].astype(str).unique().tolist())
+        self.ticker_slices: Dict[str, Tuple[int, int]] = {tk: (0, 0) for tk in self.tickers_list}
 
         # Initialize Market Data Cache
         self.cache = MarketDataCache()
-        self.cache.init_tickers_from_parquet(self.df)
+        self.cache.init_tickers_from_parquet(df_recent)
+        del df_recent
 
         # Initialize backtest engine
         self.backtest_engine = BacktestEngine(
@@ -180,12 +169,14 @@ class PredictionService:
         print(f"✓ Successfully downloaded dataset to {dest_path}")
 
     def get_ticker_data(self, ticker: str) -> pd.DataFrame:
-        """Retrieves contiguous slice for a ticker in O(1) time without full-table scan."""
+        """Retrieves historical rows for a single ticker via PyArrow predicate pushdown."""
         tk = ticker.upper()
-        if tk in self.ticker_slices:
-            start, end = self.ticker_slices[tk]
-            return self.df.iloc[start:end]
-        return self.df[self.df["Ticker"] == tk]
+        if self.df is not None:
+            return self.df[self.df["Ticker"] == tk]
+        df_tk = pd.read_parquet(self.data_path, filters=[("Ticker", "==", tk)])
+        if not df_tk.empty:
+            df_tk = df_tk.sort_values(by="Date").reset_index(drop=True)
+        return df_tk
 
     def _initial_background_prefetch(self):
         """Pre-fetches indices and active prominent tickers in the background without blocking startup."""

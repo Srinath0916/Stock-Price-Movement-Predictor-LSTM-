@@ -64,10 +64,14 @@ class BacktestEngine:
         """
         Executes an economic backtest for a specific ticker over the requested date window.
         """
-        self._load_data()
-
-        # Extract data for ticker
-        sub = self.df[self.df["Ticker"] == ticker].sort_values(by="Date").reset_index(drop=True)
+        # Load only requested ticker when full DataFrame is not preloaded in memory
+        if self.df is not None:
+            sub = self.df[self.df["Ticker"] == ticker].sort_values(by="Date").reset_index(drop=True)
+        else:
+            sub = pd.read_parquet(self.data_path, filters=[("Ticker", "==", ticker)])
+            if not sub.empty:
+                sub["Date"] = pd.to_datetime(sub["Date"])
+                sub = sub.sort_values(by="Date").reset_index(drop=True)
         if len(sub) == 0:
             raise ValueError(f"Ticker '{ticker}' not found in dataset.")
 
