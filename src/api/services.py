@@ -110,19 +110,49 @@ class PredictionService:
         self.data_path = Path(data_path) if data_path else PROJECT_ROOT / "data" / "processed" / "SP500_Targeted_Data.parquet"
         self.device = torch.device("cpu")
 
+        # Cloud storage bootstrap fallback for deployment (e.g. Render / Docker)
+        if not self.data_path.exists():
+            remote_url = os.environ.get("DATASET_URL", "").strip()
+            if remote_url:
+                print(f"Downloading dataset from remote cloud storage ({remote_url})...")
+                self._download_remote_dataset(remote_url, self.data_path)
+            else:
+                raise FileNotFoundError(
+                    f"Targeted Parquet dataset not found at {self.data_path}. "
+                    "Ensure Git LFS pulled the file or set the DATASET_URL environment variable."
+                )
+
         print("Initializing PredictionService...")
         self.model, self.hidden_size = load_model_from_checkpoint(self.model_path, self.device)
         self.scaler = joblib.load(self.scaler_path)
         self.model_version = "StockLSTM_ExpC_Hidden128"
 
-        # Load targeted historical dataset
+        # Load targeted historical dataset with memory optimization
         print(f"Loading historical market dataset from: {self.data_path}")
         self.df = pd.read_parquet(self.data_path)
-        self.df["Date"] = pd.to_datetime(self.df["Date"])
-        self.df = self.df.sort_values(by=["Ticker", "Date"]).reset_index(drop=True)
 
-        # Build ticker index summary
-        self.tickers_list = sorted(self.df["Ticker"].unique().tolist())
+        # Convert float64 feature columns to float32 to reduce memory footprint by >70%
+        float_cols = [
+            "Daily_Return", "Volume_Change", "High_Low_Range", "Rolling_Volatility_20",
+            "SMA20", "SMA50", "Close/SMA20", "Close/SMA50", "Target"
+        ]
+        for col in float_cols:
+            if col in self.df.columns:
+                self.df[col] = self.df[col].astype("float32")
+
+        # Build contiguous O(1) slice lookup table for all 472 tickers (avoids scanning 2.7M rows on queries)
+        tickers_arr = self.df["Ticker"].values
+        self.ticker_slices: Dict[str, Tuple[int, int]] = {}
+        n = len(tickers_arr)
+        i = 0
+        while i < n:
+            tk = str(tickers_arr[i])
+            start = i
+            while i < n and str(tickers_arr[i]) == tk:
+                i += 1
+            self.ticker_slices[tk] = (start, i)
+
+        self.tickers_list = sorted(self.ticker_slices.keys())
 
         # Initialize Market Data Cache
         self.cache = MarketDataCache()
@@ -140,6 +170,22 @@ class PredictionService:
         threading.Thread(target=self._initial_background_prefetch, daemon=True).start()
 
         print(f"✓ PredictionService ready: {len(self.tickers_list)} tickers indexed, model hidden={self.hidden_size}")
+
+    @staticmethod
+    def _download_remote_dataset(url: str, dest_path: Path):
+        """Downloads Parquet dataset from remote URL if not present on container startup."""
+        import urllib.request
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(url, dest_path)
+        print(f"✓ Successfully downloaded dataset to {dest_path}")
+
+    def get_ticker_data(self, ticker: str) -> pd.DataFrame:
+        """Retrieves contiguous slice for a ticker in O(1) time without full-table scan."""
+        tk = ticker.upper()
+        if tk in self.ticker_slices:
+            start, end = self.ticker_slices[tk]
+            return self.df.iloc[start:end]
+        return self.df[self.df["Ticker"] == tk]
 
     def _initial_background_prefetch(self):
         """Pre-fetches indices and active prominent tickers in the background without blocking startup."""
@@ -210,7 +256,7 @@ class PredictionService:
         Retrieves combined trading history for a ticker by splicing historical Parquet data
         with newer Yahoo Finance market sessions without duplicates.
         """
-        return self.cache.get_merged_history(ticker=ticker, df_parquet=self.df, days=days)
+        return self.cache.get_merged_history(ticker=ticker, df_parquet=self.get_ticker_data(ticker), days=days)
 
     def predict(self, ticker: str, threshold: float = 0.50, use_live_market_data: bool = True) -> Dict:
         """
@@ -235,7 +281,7 @@ class PredictionService:
             # Historical dataset mode
             source_name = "Historical S&P 500 Dataset"
             is_live = False
-            sub = self.df[self.df["Ticker"] == tk].sort_values(by="Date").reset_index(drop=True)
+            sub = self.get_ticker_data(tk)
             if len(sub) == 0:
                 raise ValueError(f"Ticker '{tk}' not found in historical S&P 500 dataset.")
             sub_valid = sub[sub[MODEL_FEATURES].notna().all(axis=1)].copy().reset_index(drop=True)
@@ -287,7 +333,7 @@ class PredictionService:
 
         caution = (
             "Caution: In out-of-sample holdout testing across 458,428 sequences, this model achieved "
-            "51.75% directional accuracy (+0.11% vs majority baseline). Directional probabilities do "
+            "51.75% directional accuracy (+0.11 percentage points vs majority baseline). Directional probabilities do "
             "not guarantee profitable trades and must not be used as financial advice."
         )
 

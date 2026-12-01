@@ -66,7 +66,7 @@ class MarketDataCache:
     def init_tickers_from_parquet(self, df_parquet: pd.DataFrame):
         """Initializes all 472 tickers from the clean Parquet dataset for instant baseline availability."""
         with self._lock:
-            latest_rows = df_parquet.groupby("Ticker", sort=False).last().reset_index()
+            latest_rows = df_parquet.drop_duplicates(subset=["Ticker"], keep="last").reset_index(drop=True)
             for _, row in latest_rows.iterrows():
                 tk = str(row["Ticker"])
                 meta = self._metadata.get(tk, {})
@@ -288,8 +288,11 @@ class MarketDataCache:
         name = meta.get("name", f"{tk} Corporation")
         sector = meta.get("sector", "S&P 500 Equities")
 
-        # 1. Slice local parquet
-        sub_hist = df_parquet[df_parquet["Ticker"] == tk].sort_values("Date").reset_index(drop=True)
+        # 1. Slice local parquet (fast-path if already pre-sliced by ticker)
+        if len(df_parquet) > 0 and (df_parquet["Ticker"].iloc[0] == tk and df_parquet["Ticker"].iloc[-1] == tk):
+            sub_hist = df_parquet
+        else:
+            sub_hist = df_parquet[df_parquet["Ticker"] == tk].reset_index(drop=True)
         data_source = "S&P 500 Historical Dataset"
 
         if len(sub_hist) == 0:

@@ -69,7 +69,7 @@ export default function ModelPerformanceView({ projectData }) {
               {(metrics.accuracy * 100).toFixed(2)}%
             </span>
             <span className="metric-sublabel text-up">
-              +{(baseline.delta_accuracy * 100).toFixed(2)}% vs Majority Baseline
+              +{(baseline.delta_accuracy * 100).toFixed(2)} percentage points vs Majority Baseline
             </span>
             <p className="metric-plain-desc">
               Correctly predicted direction on 237,231 out of 458,428 holdout trading days.

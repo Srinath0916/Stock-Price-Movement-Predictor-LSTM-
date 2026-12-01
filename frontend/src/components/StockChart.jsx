@@ -9,7 +9,7 @@ export default function StockChart({ ticker, stockData }) {
 
   const { history = [], allTimeHistory = [] } = stockData || {};
 
-  // Filter dataset by range
+  // Filter dataset by selected range
   const displayData = useMemo(() => {
     if (selectedRange === 'ALL') {
       return allTimeHistory.length ? allTimeHistory : history;
@@ -27,68 +27,97 @@ export default function StockChart({ ticker, stockData }) {
 
   const isAllTime = selectedRange === 'ALL';
 
+  const periodReturnPct = useMemo(() => {
+    if (displayData.length < 2) return null;
+    const first = displayData[0]?.close;
+    const last = displayData[displayData.length - 1]?.close;
+    if (!first || !last) return null;
+    return ((last - first) / first) * 100;
+  }, [displayData]);
+
   // SVG Chart Dimensions & Math
   const chartConfig = useMemo(() => {
     if (!displayData.length) return null;
 
     const width = 1100;
-    const height = 440;
-    const pad = { top: 25, right: 65, bottom: 40, left: 15 };
-    const volumeHeight = showVolume ? 60 : 0;
-    const priceHeight = height - pad.top - pad.bottom - volumeHeight - (showVolume ? 15 : 0);
+    const height = 430;
+    const pad = { top: 24, right: 74, bottom: 38, left: 16 };
+    const volumeHeight = showVolume ? 64 : 0;
+    const volumeGap = showVolume ? 16 : 0;
+    const priceHeight = height - pad.top - pad.bottom - volumeHeight - volumeGap;
     const innerW = width - pad.left - pad.right;
 
-    // Price scaling
-    const prices = displayData.map((d) => d.close);
-    const smas20 = !isAllTime && showSma20 ? displayData.map((d) => d.sma20).filter((v) => v !== undefined && v !== null) : [];
-    const smas50 = !isAllTime && showSma50 ? displayData.map((d) => d.sma50).filter((v) => v !== undefined && v !== null) : [];
+    const prices = displayData.map((d) => d.close).filter((v) => v !== null && v !== undefined);
+    if (!prices.length) return null;
+
+    const smas20 =
+      !isAllTime && showSma20
+        ? displayData.map((d) => d.sma20).filter((v) => v !== undefined && v !== null)
+        : [];
+    const smas50 =
+      !isAllTime && showSma50
+        ? displayData.map((d) => d.sma50).filter((v) => v !== undefined && v !== null)
+        : [];
     const allVals = [...prices, ...smas20, ...smas50];
 
-    const minP = Math.min(...allVals) * 0.985;
-    const maxP = Math.max(...allVals) * 1.015;
+    const rawMin = Math.min(...allVals);
+    const rawMax = Math.max(...allVals);
+    const padSpan = Math.max((rawMax - rawMin) * 0.08, rawMax * 0.01);
+    const minP = Math.max(0, rawMin - padSpan);
+    const maxP = rawMax + padSpan;
 
-    // Volume scaling
     const volumes = displayData.map((d) => d.volume || 0);
     const maxVol = Math.max(...volumes, 1);
 
-    const xScale = (idx) => pad.left + (idx / Math.max(1, displayData.length - 1)) * innerW;
-    const yScale = (val) => pad.top + priceHeight - ((val - minP) / Math.max(0.001, maxP - minP)) * priceHeight;
+    const xScale = (idx) =>
+      pad.left + (idx / Math.max(1, displayData.length - 1)) * innerW;
+    const yScale = (val) =>
+      pad.top +
+      priceHeight -
+      ((val - minP) / Math.max(0.001, maxP - minP)) * priceHeight;
     const yVolScale = (vol) => {
-      const volBase = pad.top + priceHeight + 15;
+      const volBase = pad.top + priceHeight + volumeGap;
       return volBase + volumeHeight - (vol / maxVol) * volumeHeight;
     };
 
-    // Paths
+    // Contiguous segment path builder (handles null gaps cleanly)
     const buildPath = (accessor) => {
-      const pts = displayData
-        .map((d, i) => {
-          const v = accessor(d);
-          if (v === null || v === undefined) return null;
-          return `${xScale(i).toFixed(1)},${yScale(v).toFixed(1)}`;
-        })
-        .filter(Boolean);
-      return pts.length ? `M ${pts.join(' L ')}` : '';
+      let path = '';
+      let penDown = false;
+      for (let i = 0; i < displayData.length; i += 1) {
+        const v = accessor(displayData[i]);
+        if (v === null || v === undefined || Number.isNaN(v)) {
+          penDown = false;
+          continue;
+        }
+        const cmd = penDown ? 'L' : 'M';
+        path += `${cmd} ${xScale(i).toFixed(1)},${yScale(v).toFixed(1)} `;
+        penDown = true;
+      }
+      return path.trim();
     };
 
     const closeLine = buildPath((d) => d.close);
     const closeArea = closeLine
-      ? `${closeLine} L ${xScale(displayData.length - 1).toFixed(1)},${(pad.top + priceHeight).toFixed(1)} L ${pad.left.toFixed(1)},${(pad.top + priceHeight).toFixed(1)} Z`
+      ? `${closeLine} L ${xScale(displayData.length - 1).toFixed(1)},${(
+          pad.top + priceHeight
+        ).toFixed(1)} L ${pad.left.toFixed(1)},${(pad.top + priceHeight).toFixed(1)} Z`
       : '';
 
     const sma20Line = !isAllTime && showSma20 ? buildPath((d) => d.sma20) : '';
     const sma50Line = !isAllTime && showSma50 ? buildPath((d) => d.sma50) : '';
 
-    // Horizontal Price Reference Ticks (5 levels)
     const yTicks = [0, 0.25, 0.5, 0.75, 1].map((pct) => minP + pct * (maxP - minP));
 
-    // X-axis date labels (5 distributed points)
-    const xTickIndices = [
-      0,
-      Math.floor(displayData.length * 0.25),
-      Math.floor(displayData.length * 0.5),
-      Math.floor(displayData.length * 0.75),
-      displayData.length - 1,
-    ];
+    const xTickIndices = Array.from(
+      new Set([
+        0,
+        Math.floor(displayData.length * 0.25),
+        Math.floor(displayData.length * 0.5),
+        Math.floor(displayData.length * 0.75),
+        displayData.length - 1,
+      ])
+    ).filter((idx) => idx >= 0 && idx < displayData.length);
 
     return {
       width,
@@ -97,8 +126,7 @@ export default function StockChart({ ticker, stockData }) {
       innerW,
       priceHeight,
       volumeHeight,
-      minP,
-      maxP,
+      volumeGap,
       xScale,
       yScale,
       yVolScale,
@@ -111,34 +139,51 @@ export default function StockChart({ ticker, stockData }) {
     };
   }, [displayData, showSma20, showSma50, showVolume, isAllTime]);
 
-  // Active record under mouse (defaults to latest session)
-  const activeRecord = hoverIndex !== null && displayData[hoverIndex]
-    ? displayData[hoverIndex]
-    : displayData[displayData.length - 1] || {};
+  const activeRecord =
+    hoverIndex !== null && displayData[hoverIndex]
+      ? displayData[hoverIndex]
+      : displayData[displayData.length - 1] || {};
+
+  const hoverPct =
+    hoverIndex !== null && displayData.length > 1
+      ? (hoverIndex / (displayData.length - 1)) * 100
+      : null;
 
   return (
-    <div className="stock-chart-card">
+    <section className="stock-chart-card" aria-label="Historical Price Chart">
       {/* Top Controls Bar */}
       <div className="chart-controls-bar">
-        {/* Timeframe Selector Pills */}
-        <div className="timeframe-group">
-          {['1M', '3M', '6M', '1Y', '3Y', 'ALL'].map((r) => (
-            <button
-              key={r}
-              type="button"
-              className={`tf-btn ${selectedRange === r ? 'active' : ''}`}
-              onClick={() => {
-                setSelectedRange(r);
-                setHoverIndex(null);
-              }}
+        <div className="chart-controls-left">
+          <div className="timeframe-group" role="group" aria-label="Chart timeframe">
+            {['1M', '3M', '6M', '1Y', '3Y', 'ALL'].map((r) => (
+              <button
+                key={r}
+                type="button"
+                className={`tf-btn ${selectedRange === r ? 'active' : ''}`}
+                onClick={() => {
+                  setSelectedRange(r);
+                  setHoverIndex(null);
+                }}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+
+          {periodReturnPct !== null && (
+            <span
+              className={`chart-period-return font-mono ${
+                periodReturnPct >= 0 ? 'up' : 'down'
+              }`}
             >
-              {r}
-            </button>
-          ))}
+              {selectedRange}: {periodReturnPct >= 0 ? '+' : ''}
+              {periodReturnPct.toFixed(2)}%
+            </span>
+          )}
         </div>
 
         {/* Technical Indicator Toggles */}
-        <div className="chart-indicators-group">
+        <div className="chart-indicators-group" role="group" aria-label="Chart overlays">
           {!isAllTime && (
             <>
               <button
@@ -164,6 +209,7 @@ export default function StockChart({ ticker, stockData }) {
             className={`indicator-toggle ${showVolume ? 'active' : ''}`}
             onClick={() => setShowVolume(!showVolume)}
           >
+            <span className="indicator-legend-bar" />
             <span>Volume</span>
           </button>
         </div>
@@ -173,61 +219,65 @@ export default function StockChart({ ticker, stockData }) {
       <div className="chart-hud-row">
         <span className="hud-date font-mono">{activeRecord.date || '—'}</span>
         <div className="hud-item">
-          <span className="hud-label">CLOSE:</span>
+          <span className="hud-label">Close</span>
           <span className="hud-val font-mono">
-            {activeRecord.close ? `$${activeRecord.close.toFixed(2)}` : '—'}
+            {activeRecord.close ? `$${Number(activeRecord.close).toFixed(2)}` : '—'}
           </span>
         </div>
         {!isAllTime && (
           <>
             <div className="hud-item">
-              <span className="hud-label" style={{ color: 'var(--color-sma20)' }}>SMA 20:</span>
+              <span className="hud-label" style={{ color: 'var(--color-sma20)' }}>
+                SMA 20
+              </span>
               <span className="hud-val font-mono">
-                {activeRecord.sma20 ? `$${activeRecord.sma20.toFixed(2)}` : '—'}
+                {activeRecord.sma20 ? `$${Number(activeRecord.sma20).toFixed(2)}` : '—'}
               </span>
             </div>
             <div className="hud-item">
-              <span className="hud-label" style={{ color: 'var(--color-sma50)' }}>SMA 50:</span>
+              <span className="hud-label" style={{ color: 'var(--color-sma50)' }}>
+                SMA 50
+              </span>
               <span className="hud-val font-mono">
-                {activeRecord.sma50 ? `$${activeRecord.sma50.toFixed(2)}` : '—'}
+                {activeRecord.sma50 ? `$${Number(activeRecord.sma50).toFixed(2)}` : '—'}
               </span>
             </div>
           </>
         )}
         <div className="hud-item">
-          <span className="hud-label">RETURN:</span>
-          <span className={`hud-val font-mono ${activeRecord.dailyReturn >= 0 ? 'text-up' : 'text-down'}`}>
+          <span className="hud-label">Return</span>
+          <span
+            className={`hud-val font-mono ${
+              (activeRecord.dailyReturn ?? 0) >= 0 ? 'text-up' : 'text-down'
+            }`}
+          >
             {activeRecord.dailyReturn !== undefined && activeRecord.dailyReturn !== null
-              ? `${activeRecord.dailyReturn >= 0 ? '+' : ''}${activeRecord.dailyReturn.toFixed(2)}%`
+              ? `${activeRecord.dailyReturn >= 0 ? '+' : ''}${Number(
+                  activeRecord.dailyReturn
+                ).toFixed(2)}%`
               : '—'}
           </span>
         </div>
         <div className="hud-item">
-          <span className="hud-label">VOL:</span>
+          <span className="hud-label">Vol</span>
           <span className="hud-val font-mono">
-            {activeRecord.volume ? activeRecord.volume.toLocaleString() : '—'}
+            {activeRecord.volume ? Number(activeRecord.volume).toLocaleString() : '—'}
           </span>
         </div>
         {activeRecord.rsi14 !== undefined && activeRecord.rsi14 !== null && (
           <div className="hud-item">
-            <span className="hud-label" style={{ color: 'var(--accent-ai)' }}>RSI(14):</span>
-            <span className="hud-val font-mono" style={{ color: 'var(--accent-ai)', fontWeight: 600 }}>
-              {Number(activeRecord.rsi14).toFixed(1)}
+            <span className="hud-label" style={{ color: 'var(--accent-ai)' }}>
+              RSI(14)
             </span>
-          </div>
-        )}
-        {!isAllTime && activeRecord.target !== undefined && activeRecord.target !== null && (
-          <div className="hud-item">
-            <span className="hud-label">TARGET (t+1):</span>
-            <span className={`target-badge ${activeRecord.target === 1 ? 'target-up' : 'target-down'}`}>
-              {activeRecord.target === 1 ? '▲ UP' : '▼ DOWN'}
+            <span className="hud-val font-mono text-ai">
+              {Number(activeRecord.rsi14).toFixed(1)}
             </span>
           </div>
         )}
       </div>
 
       {/* Main SVG Financial Chart */}
-      {chartConfig && (
+      {chartConfig ? (
         <div className="svg-chart-container">
           <svg
             viewBox={`0 0 ${chartConfig.width} ${chartConfig.height}`}
@@ -236,7 +286,8 @@ export default function StockChart({ ticker, stockData }) {
             onMouseMove={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const xPos = e.clientX - rect.left;
-              const relativeX = (xPos / rect.width) * chartConfig.width - chartConfig.pad.left;
+              const relativeX =
+                (xPos / rect.width) * chartConfig.width - chartConfig.pad.left;
               const fraction = Math.max(0, Math.min(1, relativeX / chartConfig.innerW));
               const idx = Math.round(fraction * (displayData.length - 1));
               setHoverIndex(idx);
@@ -244,15 +295,15 @@ export default function StockChart({ ticker, stockData }) {
           >
             <defs>
               <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.18" />
+                <stop offset="0%" stopColor="#10b981" stopOpacity="0.22" />
                 <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
               </linearGradient>
             </defs>
 
             {/* Background Watermark */}
             <text
-              x={chartConfig.width / 2}
-              y={chartConfig.height / 2}
+              x={chartConfig.width / 2 - 20}
+              y={chartConfig.pad.top + chartConfig.priceHeight / 2 + 12}
               textAnchor="middle"
               className="watermark-text"
             >
@@ -272,7 +323,7 @@ export default function StockChart({ ticker, stockData }) {
                     className="chart-grid-line"
                   />
                   <text
-                    x={chartConfig.width - chartConfig.pad.right + 8}
+                    x={chartConfig.width - chartConfig.pad.right + 10}
                     y={y + 4}
                     textAnchor="start"
                     className="axis-text"
@@ -287,8 +338,16 @@ export default function StockChart({ ticker, stockData }) {
             {showVolume &&
               displayData.map((d, i) => {
                 const volY = chartConfig.yVolScale(d.volume || 0);
-                const barH = chartConfig.pad.top + chartConfig.priceHeight + 15 + chartConfig.volumeHeight - volY;
-                const barW = Math.max(1, (chartConfig.innerW / displayData.length) * 0.75);
+                const volFloor =
+                  chartConfig.pad.top +
+                  chartConfig.priceHeight +
+                  chartConfig.volumeGap +
+                  chartConfig.volumeHeight;
+                const barH = volFloor - volY;
+                const barW = Math.max(
+                  1.5,
+                  (chartConfig.innerW / displayData.length) * 0.72
+                );
                 const isUp = d.dailyReturn !== undefined ? d.dailyReturn >= 0 : true;
                 return (
                   <rect
@@ -297,7 +356,9 @@ export default function StockChart({ ticker, stockData }) {
                     y={volY}
                     width={barW}
                     height={Math.max(1, barH)}
-                    fill={isUp ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.35)'}
+                    fill={
+                      isUp ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)'
+                    }
                     className="volume-bar"
                   />
                 );
@@ -314,7 +375,7 @@ export default function StockChart({ ticker, stockData }) {
                 d={chartConfig.sma50Line}
                 fill="none"
                 className="chart-line-sma50"
-                strokeWidth="1.5"
+                strokeWidth="1.6"
               />
             )}
             {chartConfig.sma20Line && (
@@ -322,7 +383,7 @@ export default function StockChart({ ticker, stockData }) {
                 d={chartConfig.sma20Line}
                 fill="none"
                 className="chart-line-sma20"
-                strokeWidth="1.5"
+                strokeWidth="1.6"
               />
             )}
 
@@ -349,7 +410,7 @@ export default function StockChart({ ticker, stockData }) {
                 <circle
                   cx={chartConfig.xScale(hoverIndex)}
                   cy={chartConfig.yScale(displayData[hoverIndex].close)}
-                  r="5"
+                  r="4.5"
                   className="crosshair-point"
                 />
               </g>
@@ -364,7 +425,7 @@ export default function StockChart({ ticker, stockData }) {
                   key={i}
                   x={chartConfig.xScale(idx)}
                   y={chartConfig.height - 10}
-                  textAnchor="middle"
+                  textAnchor={i === 0 ? 'start' : i === chartConfig.xTickIndices.length - 1 ? 'end' : 'middle'}
                   className="axis-text"
                 >
                   {rec.date}
@@ -372,20 +433,71 @@ export default function StockChart({ ticker, stockData }) {
               );
             })}
           </svg>
+
+          {/* Floating Tooltip on Hover */}
+          {hoverIndex !== null && displayData[hoverIndex] && hoverPct !== null && (
+            <div
+              className="chart-floating-tooltip"
+              style={{
+                left: hoverPct > 65 ? 'auto' : `calc(${Math.min(68, hoverPct)}% + 12px)`,
+                right: hoverPct > 65 ? `calc(${100 - hoverPct}% + 24px)` : 'auto',
+              }}
+            >
+              <div className="tooltip-date font-mono">{displayData[hoverIndex].date}</div>
+              <div className="tooltip-row">
+                <span>Close</span>
+                <span className="font-mono font-bold">
+                  ${Number(displayData[hoverIndex].close).toFixed(2)}
+                </span>
+              </div>
+              {displayData[hoverIndex].dailyReturn !== undefined &&
+                displayData[hoverIndex].dailyReturn !== null && (
+                  <div className="tooltip-row">
+                    <span>Return</span>
+                    <span
+                      className={`font-mono ${
+                        displayData[hoverIndex].dailyReturn >= 0 ? 'text-up' : 'text-down'
+                      }`}
+                    >
+                      {displayData[hoverIndex].dailyReturn >= 0 ? '+' : ''}
+                      {Number(displayData[hoverIndex].dailyReturn).toFixed(2)}%
+                    </span>
+                  </div>
+                )}
+              {!isAllTime && displayData[hoverIndex].sma20 && (
+                <div className="tooltip-row">
+                  <span style={{ color: 'var(--color-sma20)' }}>SMA 20</span>
+                  <span className="font-mono">
+                    ${Number(displayData[hoverIndex].sma20).toFixed(2)}
+                  </span>
+                </div>
+              )}
+              {!isAllTime && displayData[hoverIndex].sma50 && (
+                <div className="tooltip-row">
+                  <span style={{ color: 'var(--color-sma50)' }}>SMA 50</span>
+                  <span className="font-mono">
+                    ${Number(displayData[hoverIndex].sma50).toFixed(2)}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="no-data-placeholder">
+          <p>No chart sessions available for {ticker}.</p>
         </div>
       )}
 
-      {/* Chart Footer Metadata & Spliced Attribution */}
+      {/* Chart Footer Metadata */}
       <div className="chart-footer-meta font-mono">
-        <div className="meta-left">
-          <span className="spliced-data-tag">Parquet (2000–Feb 2026) + Yahoo Finance Live Spliced</span>
-          <span>Zero duplicate dates</span>
-        </div>
-        <div className="meta-right">
-          <span>{displayData.length} continuous sessions</span>
-          <span>Wilder&apos;s RSI(14)</span>
-        </div>
+        <span>{displayData.length.toLocaleString()} trading sessions shown</span>
+        <span>
+          {isAllTime
+            ? 'All-time historical closing series (2000–Present)'
+            : 'Historical Parquet + Yahoo Finance live spliced • Wilder RSI(14)'}
+        </span>
       </div>
-    </div>
+    </section>
   );
 }

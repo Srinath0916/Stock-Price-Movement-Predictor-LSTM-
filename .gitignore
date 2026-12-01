@@ -14,5 +14,16 @@ node_modules/
 # Large data files - use Git LFS or download separately
 data/raw/*.csv
 data/processed/*.parquet
+!data/processed/sp500_metadata.json
+data/*.db*
+data/.dev_jwt_secret
+.env
+.env.*
+!.env.example
+
+# Model artifacts - ignore temporary checkpoints but include canonical trained weights
 models/*.pt
 models/*.joblib
+!models/best_lstm_model.pt
+!models/scaler.joblib
+

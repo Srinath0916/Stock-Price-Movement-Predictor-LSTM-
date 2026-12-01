@@ -1,79 +1,78 @@
 /* =========================================================================
-   StockSense AI - Global Design System & Variables
-   Dark-First Fintech Palette • Clean Precision Typography • Purpose-Built UI
+   StockSense AI - Institutional Design System & Global Tokens
+   Dark-First Financial Research Theme • High-Precision Typography • Systematic UI
    ========================================================================= */
 
 :root {
-  /* Surface Palettes */
-  --bg-base: #090D12;
-  --bg-canvas: #090D12;
-  --bg-surface: #111821;
-  --bg-card: #111821;
-  --bg-surface-elevated: #18222D;
-  --bg-surface-hover: #1E2B3A;
-  --bg-subtle: #141D27;
-  --bg-muted: #1A2432;
+  /* Surfaces & Canvas */
+  --bg-base: #0B0E14;
+  --bg-canvas: #0B0E14;
+  --bg-surface: #101622;
+  --bg-card: #121824;
+  --bg-surface-elevated: #16202F;
+  --bg-surface-hover: #1C283B;
+  --bg-subtle: #141C28;
+  --bg-muted: #182230;
 
-  /* Structural Borders */
+  /* Institutional Borders */
   --border-color: #1E293B;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: #263545;
-  --border-focus: #36D399;
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: #27374D;
+  --border-focus: #10B981;
 
-  /* Typography */
-  --text-primary: #F4F6F8;
-  --text-secondary: #9AA6B2;
+  /* Typography Colors */
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
   --text-muted: #64748B;
   --text-dim: #475569;
 
-  /* Primary Accent: Emerald Green (Growth / Conviction) */
-  --accent-primary: #36D399;
-  --accent-primary-hover: #2EC48B;
-  --accent-emerald: #36D399;
-  --accent-bg: rgba(54, 211, 153, 0.12);
-  --accent-border: rgba(54, 211, 153, 0.28);
-  --accent-surface: rgba(54, 211, 153, 0.08);
+  /* Primary Accent: Financial Emerald (Growth / Conviction) */
+  --accent-primary: #10B981;
+  --accent-primary-hover: #059669;
+  --accent-emerald: #10B981;
+  --accent-bg: rgba(16, 185, 129, 0.10);
+  --accent-border: rgba(16, 185, 129, 0.25);
+  --accent-surface: rgba(16, 185, 129, 0.05);
 
-  /* Secondary Accent: AI Intelligence (Subtle Violet / Indigo) */
-  --accent-ai: #818CF8;
-  --accent-ai-hover: #6366F1;
-  --accent-ai-bg: rgba(129, 140, 248, 0.12);
-  --accent-ai-border: rgba(129, 140, 248, 0.28);
+  /* Secondary Accent: Quantitative Research (Refined Indigo) */
+  --accent-ai: #6366F1;
+  --accent-ai-hover: #4F46E5;
+  --accent-ai-bg: rgba(99, 102, 241, 0.10);
+  --accent-ai-border: rgba(99, 102, 241, 0.25);
 
-  /* Financial Market Indicators */
-  --color-up: #36D399;
-  --color-up-bg: rgba(54, 211, 153, 0.12);
-  --color-up-border: rgba(54, 211, 153, 0.28);
-  --color-up-surface: rgba(54, 211, 153, 0.08);
+  /* Financial Market Directional Colors */
+  --color-up: #10B981;
+  --color-up-bg: rgba(16, 185, 129, 0.10);
+  --color-up-border: rgba(16, 185, 129, 0.25);
+  --color-up-surface: rgba(16, 185, 129, 0.05);
 
-  --color-down: #F87171;
-  --color-down-bg: rgba(248, 113, 113, 0.12);
-  --color-down-border: rgba(248, 113, 113, 0.28);
-  --color-down-surface: rgba(248, 113, 113, 0.08);
+  --color-down: #F43F5E;
+  --color-down-bg: rgba(244, 63, 94, 0.10);
+  --color-down-border: rgba(244, 63, 94, 0.25);
+  --color-down-surface: rgba(244, 63, 94, 0.05);
 
-  /* Technical Indicator Colors */
+  /* Technical Indicators */
   --color-sma20: #F59E0B;
   --color-sma50: #38BDF8;
   --color-rsi: #C084FC;
 
-  /* Fonts */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Font Families */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, Consolas, monospace;
 
-  /* Spacing & Radii */
+  /* Radii */
   --radius-xs: 3px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 20px;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-card: 0 4px 16px -2px rgba(0, 0, 0, 0.4), 0 2px 6px -1px rgba(0, 0, 0, 0.25);
-  --shadow-panel: 0 8px 30px -4px rgba(0, 0, 0, 0.6), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
-  --shadow-dropdown: 0 16px 36px -4px rgba(0, 0, 0, 0.7), 0 6px 14px -2px rgba(0, 0, 0, 0.5);
-  --shadow-glow-emerald: 0 0 20px rgba(54, 211, 153, 0.18);
-  --shadow-glow-ai: 0 0 20px rgba(129, 140, 248, 0.18);
+  /* Refined Institutional Shadows (Crisp & Restrained) */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-panel: 0 10px 24px rgba(0, 0, 0, 0.5);
+  --shadow-dropdown: 0 16px 36px rgba(0, 0, 0, 0.65);
 }
 
 /* Global Reset */
@@ -103,23 +102,23 @@ body {
   overflow-x: hidden;
 }
 
-/* Custom Dark Scrollbar */
+/* Institutional Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: var(--bg-base);
 }
 ::-webkit-scrollbar-thumb {
-  background: #222f3e;
-  border-radius: 4px;
+  background: #1E293B;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334458;
+  background: #2D3E53;
 }
 
-/* Typography & Utility classes */
+/* Universal Typography & Utility Classes */
 a {
   color: inherit;
   text-decoration: none;
@@ -131,6 +130,11 @@ button {
   border: none;
   background: none;
   color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
 }
 
 .font-mono {
@@ -159,15 +163,20 @@ button {
   color: var(--text-secondary);
 }
 
+.text-primary {
+  color: var(--text-primary);
+}
+
+/* Consistent Badge System */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 3px 8px;
   border-radius: var(--radius-sm);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
@@ -201,8 +210,16 @@ button {
   border: 1px solid var(--color-down-border);
 }
 
+/* Card & Surface Tokens */
 .card {
   background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.card-elevated {
+  background: var(--bg-surface-elevated);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);

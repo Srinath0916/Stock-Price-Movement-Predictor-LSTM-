@@ -260,7 +260,7 @@ export default function HowItWorksView({ projectData }) {
                 </div>
                 <div className="tech-bullet-item">
                   <CheckCircle size={14} className="text-up" />
-                  <span><strong>LSTM Result:</strong> The model achieves 51.75% accuracy (+0.11% difference), demonstrating high sensitivity to the secular equity drift.</span>
+                  <span><strong>LSTM Result:</strong> The model achieves 51.75% accuracy (+0.11 percentage points vs baseline), demonstrating high sensitivity to the secular equity drift.</span>
                 </div>
               </div>
             </div>

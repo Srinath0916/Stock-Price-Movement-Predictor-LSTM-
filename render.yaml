@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: stocksense-ai-api
+    runtime: python
+    region: oregon
+    # NOTE on Persistence: Render 'free' tier uses an ephemeral filesystem — SQLite user
+    # accounts and watchlists will NOT persist across restarts/redeploys on 'free' plan.
+    # For persistent SQLite storage in production, upgrade plan to 'starter' (or higher)
+    # and attach the Persistent Disk below mounted at /var/data.
+    plan: starter
+    buildCommand: "pip install --upgrade pip && pip install -r requirements.txt"
+    startCommand: "uvicorn src.api.app:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /api/health
+    disk:
+      name: stocksense-sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.14
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/stocksense.db
+      - key: FRONTEND_URL
+        sync: false # Set comma-separated production origins (e.g. https://stocksense.vercel.app)
+      - key: MPLCONFIGDIR
+        value: "/tmp/matplotlib"
+      # Optional: set DATASET_URL to auto-download full Parquet dataset from cloud storage if not using Git LFS
+      # - key: DATASET_URL
+      #   value: "https://your-storage-bucket.com/SP500_Targeted_Data.parquet"

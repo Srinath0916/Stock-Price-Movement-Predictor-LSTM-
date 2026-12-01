@@ -536,7 +536,7 @@ export default function BacktestView({ selectedTicker = 'AAPL', tickerSamples = 
                       <td className="text-right font-mono">{(fold.test_accuracy * 100).toFixed(2)}%</td>
                       <td className="text-right font-mono">{(fold.baseline_accuracy * 100).toFixed(2)}%</td>
                       <td className={`text-right font-mono ${fold.delta_accuracy >= 0 ? 'text-up' : 'text-down'}`}>
-                        {fold.delta_accuracy >= 0 ? '+' : ''}{(fold.delta_accuracy * 100).toFixed(2)}%
+                        {fold.delta_accuracy >= 0 ? '+' : ''}{(fold.delta_accuracy * 100).toFixed(2)} pp
                       </td>
                       <td className="text-right font-mono">{fold.test_f1.toFixed(4)}</td>
                       <td className="text-center font-mono" style={{ fontSize: '11px' }}>
@@ -588,7 +588,7 @@ export default function BacktestView({ selectedTicker = 'AAPL', tickerSamples = 
                       <td className="text-right font-mono">{(regime.accuracy * 100).toFixed(2)}%</td>
                       <td className="text-right font-mono">{(regime.baseline_accuracy * 100).toFixed(2)}%</td>
                       <td className={`text-right font-mono ${regime.delta_accuracy >= 0 ? 'text-up' : 'text-down'}`}>
-                        {regime.delta_accuracy >= 0 ? '+' : ''}{(regime.delta_accuracy * 100).toFixed(2)}%
+                        {regime.delta_accuracy >= 0 ? '+' : ''}{(regime.delta_accuracy * 100).toFixed(2)} pp
                       </td>
                       <td className="text-right font-mono">{regime.f1.toFixed(4)}</td>
                       <td className="text-right font-mono">{regime.loss.toFixed(4)}</td>

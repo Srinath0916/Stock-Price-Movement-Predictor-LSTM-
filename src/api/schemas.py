@@ -2,8 +2,9 @@
 Pydantic Request & Response Schemas for StockSense AI FastAPI Service.
 """
 
+import re
 from typing import Dict, List, Optional, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class HealthResponse(BaseModel):
@@ -249,3 +250,115 @@ class HistoricalDataResponse(BaseModel):
     stats: Dict[str, Any]
     history: List[HistoricalSession]
     allTimeHistory: Optional[List[Dict[str, Any]]] = None
+
+
+# Authentication & User Management Schemas
+
+EMAIL_REGEX = re.compile(r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$")
+TICKER_REGEX = re.compile(r"^[A-Z]{1,5}(\.[A-Z]{1,2})?$")
+MAX_WATCHLIST_SIZE = 50
+
+
+class RegisterRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=100, description="Full name or display name")
+    email: str = Field(..., description="Valid email address")
+    password: str = Field(..., min_length=8, max_length=128, description="Password (at least 8 characters)")
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 2:
+            raise ValueError("Name must be at least 2 characters long.")
+        return cleaned
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, v: str) -> str:
+        cleaned = v.strip().lower()
+        if not EMAIL_REGEX.match(cleaned):
+            raise ValueError("Please provide a valid email address.")
+        return cleaned
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Password cannot be blank or whitespace only.")
+        if len(v) < 8:
+            raise ValueError("Password must be at least 8 characters long.")
+        return v
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(..., description="Registered email address")
+    password: str = Field(..., min_length=1, max_length=128, description="Account password")
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        cleaned = v.strip().lower()
+        if not EMAIL_REGEX.match(cleaned):
+            raise ValueError("Please provide a valid email address.")
+        return cleaned
+
+    @field_validator("password")
+    @classmethod
+    def validate_non_blank_password(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Password cannot be blank or whitespace only.")
+        return v
+
+
+class UserResponse(BaseModel):
+    id: str
+    name: str
+    email: str
+    createdAt: str
+    lastLogin: Optional[str] = None
+
+
+class AuthResponse(BaseModel):
+    user: UserResponse
+    token: str
+    tokenType: str = "bearer"
+
+
+class WatchlistResponse(BaseModel):
+    tickers: List[str]
+
+
+class WatchlistRequest(BaseModel):
+    ticker: str = Field(..., min_length=1, max_length=10, description="Ticker symbol to add or remove")
+
+    @field_validator("ticker")
+    @classmethod
+    def validate_ticker(cls, v: str) -> str:
+        cleaned = v.strip().upper()
+        if not TICKER_REGEX.match(cleaned):
+            raise ValueError("Invalid stock ticker symbol format.")
+        return cleaned
+
+
+class WatchlistSyncRequest(BaseModel):
+    tickers: List[str] = Field(
+        ...,
+        max_length=MAX_WATCHLIST_SIZE,
+        description="List of ticker symbols to sync (max 50)",
+    )
+
+    @field_validator("tickers")
+    @classmethod
+    def validate_tickers(cls, values: List[str]) -> List[str]:
+        cleaned_list: List[str] = []
+        seen = set()
+        for raw in values:
+            sym = raw.strip().upper() if raw else ""
+            if not TICKER_REGEX.match(sym):
+                raise ValueError(f"Invalid ticker symbol format: '{raw}'.")
+            if sym not in seen:
+                seen.add(sym)
+                cleaned_list.append(sym)
+        if len(cleaned_list) > MAX_WATCHLIST_SIZE:
+            raise ValueError(f"Watchlist cannot exceed {MAX_WATCHLIST_SIZE} tickers.")
+        return cleaned_list
