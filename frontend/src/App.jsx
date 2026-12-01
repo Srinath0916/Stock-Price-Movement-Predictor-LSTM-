@@ -7,7 +7,6 @@ import PredictionCard from './components/PredictionCard';
 import StockChart from './components/StockChart';
 import TechnicalIndicatorsCard from './components/TechnicalIndicatorsCard';
 import HistoricalDataTable from './components/HistoricalDataTable';
-import ModelDetailsSection from './components/ModelDetailsSection';
 import LandingPage from './components/LandingPage';
 import MarketOverviewView from './components/MarketOverviewView';
 import StockExplorerView from './components/StockExplorerView';
@@ -576,17 +575,6 @@ export default function App() {
 
                   {/* E. Historical Data Table */}
                   <HistoricalDataTable key={`table-${selectedTicker}`} ticker={selectedTicker} stockData={stockData} />
-
-                  {/* F. Integrated Model Performance & Evaluation (Expandable Sections) */}
-                  <ModelDetailsSection
-                    key={`eval-${selectedTicker}-${evalDefaultSection || 'closed'}`}
-                    ticker={selectedTicker}
-                    projectData={projectData}
-                    tickerSamples={tickerSamples}
-                    predictionResult={latestPredictionResult}
-                    onNavigate={handleNavigate}
-                    defaultSection={evalDefaultSection}
-                  />
                 </>
               ) : (
                 <div className="no-data-placeholder">
@@ -662,10 +650,6 @@ export default function App() {
             </div>
             <div className="footer-right">
               <span className="footer-stat">472 S&amp;P 500 Equities</span>
-              <span className="footer-sep">•</span>
-              <span className="footer-stat">458,428 Test Sequences</span>
-              <span className="footer-sep">•</span>
-              <span className="footer-stat">51.75% Test Accuracy</span>
             </div>
           </div>
         </footer>

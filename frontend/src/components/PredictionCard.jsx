@@ -218,7 +218,7 @@ export default function PredictionCard({
           <div className="pred-concise-disclaimer">
             <Info size={14} />
             <span>
-              Experimental PyTorch LSTM model: 51.75% test directional accuracy vs. 51.64% majority baseline (+0.11 percentage points across 458,428 sequences). Research output only, not financial advice.
+              Algorithmic directional estimate for informational and educational purposes only. Not financial advice.
             </span>
           </div>
         </>

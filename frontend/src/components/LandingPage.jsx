@@ -449,12 +449,6 @@ export default function LandingPage({
               <span className="strip-value font-mono">472 Equities</span>
               <span className="strip-meta">11 GICS Sectors</span>
             </div>
-            <div className="strip-divider" />
-            <div className="market-strip-item">
-              <span className="strip-label">ML Benchmark</span>
-              <span className="strip-value font-mono text-up">51.75% Test Acc</span>
-              <span className="strip-meta font-mono">+0.11 pp vs Baseline</span>
-            </div>
           </div>
         </div>
 
@@ -597,7 +591,7 @@ export default function LandingPage({
 
                     <div className="pred-mini-footer">
                       <Info size={12} className="text-muted" />
-                      <span>Experimental research model. Validated on 458,428 holdout sequences (51.75% acc). Non-financial advice.</span>
+                      <span>Algorithmic directional estimate for informational purposes only. Not financial advice.</span>
                     </div>
                   </div>
                 </div>
@@ -667,7 +661,7 @@ export default function LandingPage({
         <div className="section-container">
           <div className="section-head text-center">
             <span className="section-tag-emerald">Core Modules</span>
-            <h2 className="section-heading">Five Unified Research Pillars</h2>
+            <h2 className="section-heading">Four Core Modules</h2>
             <p className="section-subtext">
               Every workflow in StockSense is focused on clear market and company analysis.
             </p>
@@ -736,204 +730,6 @@ export default function LandingPage({
                 <span>Compare Peer Companies</span>
                 <ChevronRight size={14} />
               </div>
-            </div>
-
-            {/* Pillar 5: Integrated Model Performance & Evaluation */}
-            <div className="pillar-card" onClick={() => onNavigate('analysis', 'model-evaluation')}>
-              <div className="pillar-card-header">
-                <div className="pillar-number font-mono">05</div>
-                <div className="pillar-icon"><BrainCircuit size={20} /></div>
-              </div>
-              <h3 className="pillar-title">Model Evaluation</h3>
-              <p className="pillar-desc">
-                Integrated inside Stock Analysis: out-of-sample confusion matrix, training curves, walk-forward validation, and transaction-cost backtests.
-              </p>
-              <div className="pillar-footer">
-                <span>Open in Stock Analysis</span>
-                <ChevronRight size={14} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Product Capability Previews (Tabbed Showcase) */}
-      <section className="product-preview-section">
-        <div className="section-container">
-          <div className="section-head text-center">
-            <span className="section-tag-neutral">Product Previews</span>
-            <h2 className="section-heading">Built for High-Precision Analysis</h2>
-            <p className="section-subtext">
-              Inspect actual platform capabilities across charting, comparative benchmarking, and machine learning backtesting.
-            </p>
-          </div>
-
-          <div className="preview-tabs-container">
-            <div className="preview-tab-buttons">
-              <button
-                type="button"
-                className={`preview-tab-btn ${activePreviewTab === 'chart' ? 'active' : ''}`}
-                onClick={() => setActivePreviewTab('chart')}
-              >
-                <LineChart size={15} />
-                <span>Technical Charting &amp; Indicators</span>
-              </button>
-              <button
-                type="button"
-                className={`preview-tab-btn ${activePreviewTab === 'compare' ? 'active' : ''}`}
-                onClick={() => setActivePreviewTab('compare')}
-              >
-                <SlidersHorizontal size={15} />
-                <span>Comparative Performance Engine</span>
-              </button>
-              <button
-                type="button"
-                className={`preview-tab-btn ${activePreviewTab === 'ml' ? 'active' : ''}`}
-                onClick={() => setActivePreviewTab('ml')}
-              >
-                <BrainCircuit size={15} />
-                <span>Quantitative ML Evaluation</span>
-              </button>
-            </div>
-
-            <div className="preview-tab-content">
-              {activePreviewTab === 'chart' && (
-                <div className="preview-feature-box">
-                  <div className="feature-box-left">
-                    <span className="feature-kicker font-mono">PILLAR 3 • STOCK ANALYSIS</span>
-                    <h3>Interactive Candlesticks &amp; Moving Average Overlays</h3>
-                    <p>
-                      Examine multi-year market history with responsive timeframes (1M, 6M, 1Y, 3Y, ALL). Overlay 20-day and 50-day simple moving averages to spot trend reversals and moving average compression.
-                    </p>
-                    <ul className="feature-bullet-list">
-                      <li><CheckCircle2 size={14} className="text-up" /> Daily OHLCV bars with volume histograms</li>
-                      <li><CheckCircle2 size={14} className="text-up" /> SMA20 &amp; SMA50 momentum trendlines</li>
-                      <li><CheckCircle2 size={14} className="text-up" /> 14-period RSI overbought/oversold indicator</li>
-                      <li><CheckCircle2 size={14} className="text-up" /> 1-click PyTorch LSTM next-session directional prediction</li>
-                    </ul>
-                    <button
-                      type="button"
-                      className="btn-primary-sm"
-                      onClick={() => handleLaunchTerminal('NVDA')}
-                    >
-                      Open Analysis Cockpit <ChevronRight size={14} />
-                    </button>
-                  </div>
-                  <div className="feature-box-right">
-                    <div className="mock-preview-panel">
-                      <div className="panel-header font-mono">NVDA • NVIDIA Corporation (Daily OHLCV) [Illustrative Preview]</div>
-                      <div className="panel-stat-row">
-                        <span className="font-mono">$138.25</span>
-                        <span className="font-mono text-up">+2.41%</span>
-                        <span className="font-mono text-muted">SMA20: $132.80</span>
-                        <span className="font-mono text-muted">SMA50: $128.40</span>
-                      </div>
-                      <div className="panel-svg-box">
-                        <svg viewBox="0 0 400 120" className="mock-mini-svg">
-                          <path d="M 10 95 L 80 88 L 160 92 L 240 60 L 320 40 L 390 25" fill="none" stroke="#10B981" strokeWidth="2" />
-                          <path d="M 10 100 L 80 95 L 160 90 L 240 75 L 320 60 L 390 48" fill="none" stroke="#F59E0B" strokeWidth="1.5" strokeDasharray="3 2" />
-                          <path d="M 10 105 L 80 102 L 160 98 L 240 85 L 320 72 L 390 62" fill="none" stroke="#38BDF8" strokeWidth="1.5" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activePreviewTab === 'compare' && (
-                <div className="preview-feature-box">
-                  <div className="feature-box-left">
-                    <span className="feature-kicker font-mono">PILLAR 4 • STOCK COMPARISON</span>
-                    <h3>Normalized Relative Returns &amp; Volatility Benchmarking</h3>
-                    <p>
-                      Select peer companies across tech, semiconductors, finance, or energy. Compare rebased percentage performance, relative strength index, and historical volatility distributions.
-                    </p>
-                    <ul className="feature-bullet-list">
-                      <li><CheckCircle2 size={14} className="text-up" /> Preset institutional pairs (AAPL vs MSFT, NVDA vs AMD, GOOGL vs META)</li>
-                      <li><CheckCircle2 size={14} className="text-up" /> Rebased percentage performance overlays ($100 basis)</li>
-                      <li><CheckCircle2 size={14} className="text-up" /> 20-day rolling annualized volatility comparison</li>
-                      <li><CheckCircle2 size={14} className="text-up" /> Side-by-side PyTorch directional model probabilities</li>
-                    </ul>
-                    <button
-                      type="button"
-                      className="btn-primary-sm"
-                      onClick={() => onNavigate('compare')}
-                    >
-                      Open Comparison Engine <ChevronRight size={14} />
-                    </button>
-                  </div>
-                  <div className="feature-box-right">
-                    <div className="mock-preview-panel">
-                      <div className="panel-header font-mono">Comparative Pair: AAPL vs MSFT (Rebased % Move) [Illustrative Preview]</div>
-                      <div className="comparison-metric-grid font-mono">
-                        <div className="cmp-col">
-                          <span className="cmp-tk">AAPL</span>
-                          <span className="cmp-val text-up">+18.4% (1Y)</span>
-                          <span className="cmp-sub">Vol: 18.2%</span>
-                        </div>
-                        <div className="cmp-col">
-                          <span className="cmp-tk">MSFT</span>
-                          <span className="cmp-val text-up">+24.1% (1Y)</span>
-                          <span className="cmp-sub">Vol: 19.5%</span>
-                        </div>
-                      </div>
-                      <div className="panel-svg-box">
-                        <svg viewBox="0 0 400 100" className="mock-mini-svg">
-                          <path d="M 10 70 L 100 65 L 200 50 L 300 45 L 390 30" fill="none" stroke="#10B981" strokeWidth="2" />
-                          <path d="M 10 70 L 100 60 L 200 42 L 300 35 L 390 20" fill="none" stroke="#6366F1" strokeWidth="2" strokeDasharray="4 2" />
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activePreviewTab === 'ml' && (
-                <div className="preview-feature-box">
-                  <div className="feature-box-left">
-                    <span className="feature-kicker font-mono">PILLAR 5 • ML RESEARCH</span>
-                    <h3>Walk-Forward Validation &amp; Economic Backtesting</h3>
-                    <p>
-                      StockSense publishes complete out-of-sample metrics across 458,428 unseen test sequences (2022–2026), with transaction-cost-adjusted backtest curves.
-                    </p>
-                    <ul className="feature-bullet-list">
-                      <li><CheckCircle2 size={14} className="text-up" /> 51.75% Test Accuracy (+0.11 percentage points over 51.64% baseline)</li>
-                      <li><CheckCircle2 size={14} className="text-up" /> 5 historical walk-forward regimes (GFC, Post-Crisis, COVID, Tech Run)</li>
-                      <li><CheckCircle2 size={14} className="text-up" /> Long-Only vs Long-Short vs Buy &amp; Hold strategy backtesting</li>
-                      <li><CheckCircle2 size={14} className="text-up" /> Zero lookahead bias: StandardScaler fitted on 2000–2018 train split</li>
-                    </ul>
-                    <button
-                      type="button"
-                      className="btn-primary-sm"
-                      onClick={() => onNavigate('analysis', 'model-evaluation')}
-                    >
-                      Inspect Model Performance <ChevronRight size={14} />
-                    </button>
-                  </div>
-                  <div className="feature-box-right">
-                    <div className="mock-preview-panel">
-                      <div className="panel-header font-mono">Model Card: StockLSTM_ExpC_Hidden128</div>
-                      <div className="ml-stats-row font-mono">
-                        <div className="ml-stat-box">
-                          <span className="ml-k">Test Sequences</span>
-                          <span className="ml-v">458,428</span>
-                        </div>
-                        <div className="ml-stat-box">
-                          <span className="ml-k">Test Directional Acc</span>
-                          <span className="ml-v text-up">51.75%</span>
-                        </div>
-                        <div className="ml-stat-box">
-                          <span className="ml-k">Zero-Leakage Inputs</span>
-                          <span className="ml-v">8 Features</span>
-                        </div>
-                      </div>
-                      <div className="ml-disclaimer-box font-mono">
-                        BCEWithLogitsLoss • Adam Optimizer • Strictly Non-Financial Advice
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -1045,16 +841,8 @@ export default function LandingPage({
               <button type="button" onClick={() => onNavigate('compare')}>Stock Comparison</button>
             </div>
 
-            <div className="footer-nav-col">
-              <span className="col-header font-mono">Model Evaluation</span>
-              <button type="button" onClick={() => onNavigate('analysis', 'model-evaluation')}>Model Performance</button>
-              <button type="button" onClick={() => onNavigate('analysis', 'model-evaluation')}>Strategy Backtesting &amp; PnL</button>
-              <button type="button" onClick={() => onNavigate('analysis', 'model-evaluation')}>Walk-Forward Validation</button>
-              <button type="button" onClick={() => onNavigate('analysis', 'model-evaluation')}>Zero-Leakage Architecture</button>
-            </div>
-
             <div className="footer-specs-col">
-              <span className="col-header font-mono">System Specifications</span>
+              <span className="col-header font-mono">Coverage</span>
               <div className="spec-row font-mono">
                 <span className="spec-k">Universe:</span>
                 <span className="spec-v">472 S&amp;P 500 Equities</span>
@@ -1062,18 +850,6 @@ export default function LandingPage({
               <div className="spec-row font-mono">
                 <span className="spec-k">Sessions:</span>
                 <span className="spec-v">2,703,531 Daily Records</span>
-              </div>
-              <div className="spec-row font-mono">
-                <span className="spec-k">Model:</span>
-                <span className="spec-v">StockLSTM (2-Layer, 128 Hidden)</span>
-              </div>
-              <div className="spec-row font-mono">
-                <span className="spec-k">Test Set:</span>
-                <span className="spec-v">458,428 Sequences (2022–2026)</span>
-              </div>
-              <div className="spec-row font-mono">
-                <span className="spec-k">Directional Acc:</span>
-                <span className="spec-v text-up">51.75% (+0.11 pp Edge)</span>
               </div>
             </div>
           </div>

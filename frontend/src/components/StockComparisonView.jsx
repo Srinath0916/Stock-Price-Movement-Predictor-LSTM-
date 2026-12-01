@@ -1370,7 +1370,7 @@ export default function StockComparisonView({
         <div className="lstm-transparency-disclaimer">
           <Info size={14} className="text-muted" />
           <span>
-            <strong>Experimental Quantitative Research Disclaimer:</strong> Machine learning forecasts are non-deterministic directional estimates computed by a 2-layer PyTorch LSTM model with 128 hidden units. In out-of-sample holdout validation on 458,428 sequences (2022–2026), directional accuracy was 51.75% (+0.11 percentage points over baseline). Predictions do not constitute buy/sell recommendations or financial advice.
+            <strong>Disclaimer:</strong> Directional estimates are algorithmic signals for informational purposes only and do not constitute buy/sell recommendations or financial advice.
           </span>
         </div>
       </div>
