@@ -30,7 +30,6 @@ from torch.utils.data import DataLoader
 from src.evaluation.metrics import compute_binary_metrics, evaluate_majority_baseline
 from src.models.dataset import DataPipeline, MODEL_FEATURES, TimeSeriesDataset
 from src.models.lstm import StockLSTM
-from src.models.train import evaluate_model
 
 
 def load_model_from_checkpoint(checkpoint_path: Path, device: torch.device) -> Tuple[StockLSTM, int]:
@@ -62,6 +61,7 @@ def run_evaluation(
     batch_size: int = 4096,
 ):
     start_time = time.time()
+    from src.models.train import evaluate_model
     device = torch.device("mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu"))
 
     print("=" * 80)

@@ -11,9 +11,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import torch
 import torch.nn as nn
@@ -108,6 +105,10 @@ def plot_training_history(history: List[Dict], save_path: Path, title: str = "LS
     """
     Generates and saves dual-panel training curves for loss and accuracy/F1.
     """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     save_path.parent.mkdir(parents=True, exist_ok=True)
     epochs = [h["epoch"] for h in history]
     train_loss = [h["train_loss"] for h in history]
